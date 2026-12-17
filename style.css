@@ -3404,3 +3404,26 @@ body.pk-body-table-mode #pkGame .pk-pot-contributions{gap:3px;margin:3px 0}body.
   #mjSettingsDialog>.mj-dialog-card{max-height:88dvh;border-radius:20px;padding:16px;}
   #mjSettingsDialog .mj-dialog-head{top:-16px;}
 }
+
+/* Keep room for the spill, without scaling the container down at overflow. */
+:is(#jackpotVisual,#l9PotVisual) :is(.gn-art-shell,.l9-pot-img,img:first-child){
+  scale: var(--gn-art-scale, .91);
+  transform-origin: center;
+}
+:is(#jackpotVisual,#l9PotVisual)[data-stage="overflow"]{--gn-art-scale:1.07}
+:is(#jackpotVisual,#l9PotVisual)[data-stage="overflow"]:is([data-design="pot"],[data-design="chest"],[data-design="cash"]){--gn-art-scale:1.14}
+@media(max-width:480px){
+  :is(#jackpotVisual,#l9PotVisual)[data-stage="overflow"]{--gn-art-scale:1.03}
+  :is(#jackpotVisual,#l9PotVisual)[data-stage="overflow"]:is([data-design="pot"],[data-design="chest"],[data-design="cash"]){--gn-art-scale:1.09}
+}
+
+/* Shared confirmation surfaces always pair their background and text. */
+body .gn-ui-modal{--gn-dialog-bg:#192d25;--gn-dialog-fg:#f1f9f4;--gn-dialog-detail:#c5d9ce;--gn-dialog-border:#718f80;--gn-dialog-secondary:#29473b;--gn-dialog-accept:#bfe9a1;--gn-dialog-accept-ink:#172d20}
+body[data-theme="light"] .gn-ui-modal{--gn-dialog-bg:#fff;--gn-dialog-fg:#182f25;--gn-dialog-detail:#3c564a;--gn-dialog-border:#6d8b7c;--gn-dialog-secondary:#e5eee9;--gn-dialog-accept:#126344;--gn-dialog-accept-ink:#fff}
+body .gn-ui-modal .gn-ui-card{background:var(--gn-dialog-bg)!important;color:var(--gn-dialog-fg)!important;border-color:var(--gn-dialog-border)!important}
+body .gn-ui-modal .gn-ui-header h2{color:var(--gn-dialog-fg)!important}
+body .gn-ui-modal #gnUiMessage{color:var(--gn-dialog-detail)!important;font-size:16px;opacity:1!important}
+body .gn-ui-modal :is(.gn-ui-close,.gn-ui-actions button[data-gn-decision="false"]){background:var(--gn-dialog-secondary)!important;color:var(--gn-dialog-fg)!important;border:1px solid var(--gn-dialog-border)!important}
+body .gn-ui-modal .gn-ui-actions button[data-gn-decision="true"]{background:var(--gn-dialog-accept)!important;color:var(--gn-dialog-accept-ink)!important;font-weight:800}
+body .gn-ui-modal .gn-ui-actions .gn-ui-danger[data-gn-decision="true"]{background:#ab263f!important;color:#fff!important}
+body .gn-ui-modal button:focus-visible{outline:3px solid #7773e8;outline-offset:2px}

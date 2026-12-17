@@ -1,0 +1,132 @@
+/* Poker room: shallow depth and practical scorekeeping, without perspective on text. */
+#pkGame{
+ --pk-ink:#effcf4;--pk-muted:#a9c7bb;--pk-gold:#f8ce77;--pk-rim:#80502e;
+}
+#pkGame .pk-table,#pkGame>.mj-header,#pkActionPanel,.pk-table-dock{box-sizing:border-box}
+#pkGame .pk-table{isolation:isolate}
+#pkGame .pk-room-decoration{display:none;pointer-events:none}
+#pkGame .pk-street-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;width:100%;max-width:290px;margin:4px auto 0}
+#pkGame .pk-street-steps span{padding:4px 2px;border-radius:5px;font-size:clamp(9px,1.15vw,12px);font-weight:750;white-space:nowrap;background:#0c211bdc;color:#cfe3d8}
+#pkGame .pk-street-steps .pk-street-current{background:var(--pk-gold);color:#202818}
+#pkGame .pk-street-steps .pk-street-past{background:#31594a;color:#d9f4e9}
+#pkGame .pk-turn-label{display:block;max-width:100%;margin:4px auto;padding:5px 8px;border:1px solid #a7d8bc55;border-radius:8px;background:#e7fff21b;color:#edfff5;font:inherit;font-size:12px;font-weight:800;text-decoration:none;white-space:normal;overflow-wrap:anywhere}
+#pkGame button:focus-visible{outline:3px solid #f8ce77;outline-offset:2px}
+#pkGame .pk-turn-label:disabled{opacity:1;cursor:default;background:transparent;border-color:transparent}
+#pkGame .pk-table-dock{display:none}
+#pkGame .pk-player{min-width:0}
+#pkGame .pk-player strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pkGame:not(.pk-table-mode) .pk-table{border:1px solid #448572;background:radial-gradient(ellipse at 50% 0,#245848,#142d25 72%);color:var(--pk-ink);border-radius:24px;box-shadow:0 7px 0 #102a23,0 16px 28px #07261e38;padding:16px}
+#pkGame:not(.pk-table-mode) .pk-pot{min-width:0;background:linear-gradient(160deg,#123c30,#0b241e);color:#e7f8f0;border:1px solid #56826f;border-radius:17px;padding:13px;margin:0 0 9px}
+#pkGame:not(.pk-table-mode) #pkPot{color:var(--pk-gold);font-size:clamp(28px,6vw,44px);line-height:1.15}
+#pkGame:not(.pk-table-mode) .pk-players{gap:10px}
+#pkGame:not(.pk-table-mode) .pk-player{border:1px solid #55826e!important;background:#16382d!important;color:#eafff1;min-height:95px;opacity:1!important}
+#pkGame:not(.pk-table-mode) .pk-player.pk-active{border:2px solid #f8ce77!important;background:#244839!important;box-shadow:0 0 0 1px #f8ce7770,0 4px 16px #142a23!important;transform:none}
+#pkGame:not(.pk-table-mode) .pk-player.pk-active:after{display:none}
+#pkGame:not(.pk-table-mode) .pk-player.pk-folded{opacity:.65!important}
+#pkGame:not(.pk-table-mode) .pk-player .pk-positive{color:#a5ebbf}
+#pkGame:not(.pk-table-mode) .pk-player .pk-negative{color:#ffc5b6}
+#pkGame:not(.pk-table-mode) #pkActionPanel{border:2px solid #bf9b56;border-radius:18px;position:sticky;bottom:0;z-index:7;box-shadow:0 -8px 25px #0003}
+#pkGame:not(.pk-table-mode) .pk-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:7px}
+#pkGame:not(.pk-table-mode) .pk-actions button{min-height:46px;margin:0}
+#pkGame:not(.pk-table-mode) #pkCall{background:#d6ecae;color:#183327;border:1px solid #8ba958;font-weight:850}
+body.pk-body-table-mode #pkGame{background:radial-gradient(ellipse at 50% 16%,#22493b,#0a1b15 70%);overflow:auto}
+body.pk-body-table-mode #pkGame>.mj-header{background:#0b211ad9;border-bottom:1px solid #ad85544d;flex-wrap:wrap}
+body.pk-body-table-mode #pkGame>.mj-header h1 span{color:var(--pk-gold)}
+body.pk-body-table-mode #pkGame>.mj-container{width:min(1260px,100%);max-width:1260px;gap:10px;padding:12px clamp(10px,3vw,32px) 13px!important;margin:0 auto!important}
+body.pk-body-table-mode #pkGame .pk-table{flex:1 0 auto;height:auto;min-height:400px!important;border:none!important;border-radius:28px;overflow:visible;background:transparent}
+body.pk-body-table-mode #pkGame .pk-room-decoration{display:block;position:absolute;inset:7% 3% 5%;border-radius:47% / 48%;background:radial-gradient(ellipse at 40% 20%,#2a775e,#165743 61%,#103d31 100%);border:clamp(9px,1.8vw,21px) solid #684226;box-shadow:inset 0 0 0 2px #d0ad645c,inset 0 16px 30px #061f1488,0 0 0 2px #b1834a,0 12px 0 2px #352319,0 25px 33px #030c08bb}
+body.pk-body-table-mode #pkGame .pk-room-decoration:before{content:"";position:absolute;inset:9%;border:2px solid #e4c7844f;border-radius:inherit}
+body.pk-body-table-mode #pkGame .pk-room-decoration:after{content:"♠";position:absolute;inset:0;display:grid;place-items:center;color:#c5e5cd16;font-size:clamp(115px,17vw,245px);line-height:1}
+body.pk-body-table-mode #pkGame .pk-player[data-seat]{
+ left:var(--pk-room-x);top:var(--pk-room-y);pointer-events:auto;transform:translate(-50%,-50%)!important;
+ width:clamp(101px,14vw,163px);height:clamp(65px,13vh,96px);min-height:0;
+ color:#e8f8f0;background:linear-gradient(150deg,#254e41,#122d25);border:1px solid #75a68d;
+ border-radius:13px;box-shadow:0 4px 0 #0c231acf,0 9px 18px #02140d;opacity:1;
+}
+body.pk-body-table-mode #pkGame .pk-player .pk-avatar{width:26px;height:26px}
+body.pk-body-table-mode #pkGame .pk-player.pk-active{border:2px solid #f5cf82;box-shadow:0 0 0 2px #efb65a99,0 6px 22px #0009;animation:none}
+body.pk-body-table-mode #pkGame .pk-player.pk-folded{opacity:.64}
+body.pk-body-table-mode #pkGame .pk-player .pk-player-state{color:#ffe29a;font-weight:800}
+body.pk-body-table-mode #pkGame .pk-player .pk-positive{color:#a5ebbf}
+body.pk-body-table-mode #pkGame .pk-player .pk-negative{color:#ffc5b6}
+body.pk-body-table-mode #pkGame .pk-pot{
+ width:min(290px,48%);max-width:48%!important;max-height:62%;overflow:auto;
+ background:linear-gradient(150deg,#103e31,#0a261f);border-color:#c49e605c;color:#f1fff6;box-shadow:0 6px 0 #071a12,0 12px 22px #030f0890;
+ transform:translate(-50%,-50%) rotate(var(--pk-center-angle,0deg))!important;
+}
+body.pk-body-table-mode #pkGame .pk-pot #pkPot{color:var(--pk-gold);font-size:clamp(24px,4vw,38px);line-height:1.08}
+body.pk-body-table-mode #pkGame .pk-pot .pk-center-actions button{min-height:39px;font-size:12px;padding:7px 8px}
+body.pk-body-table-mode #pkGame .pk-table-dock{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;bottom:7px;z-index:9;flex:none;padding:9px 12px;border:1px solid #a8c6b257;border-radius:14px;background:#112d24;color:#f4fff7;box-shadow:0 7px 22px #0007}
+#pkGame .pk-dock-copy{display:grid;gap:2px;min-width:0}#pkGame .pk-dock-copy small{font-size:9px;letter-spacing:.12em;color:#adcebf;font-weight:800}
+#pkGame .pk-dock-copy strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pkGame .pk-dock-buttons{display:flex;gap:6px;flex-wrap:wrap}
+#pkGame .pk-dock-buttons button{min-height:44px;padding:5px 12px;border:1px solid #b0e1c268;border-radius:9px;background:#254d3e;color:#f3fff6;font-weight:750;cursor:pointer}
+#pkGame .pk-dock-buttons .pk-dock-main{background:var(--pk-gold);color:#25331d;border-color:transparent;font-weight:850}
+#pkGame .pk-dock-buttons button:disabled{opacity:.46;cursor:default}
+@media(max-width:680px){
+ body.pk-body-table-mode #pkGame>.mj-container{justify-content:flex-start}
+ body.pk-body-table-mode #pkGame .pk-table{display:grid!important;grid-template-rows:auto auto;gap:10px;align-content:center;min-height:0!important;flex:1 0 auto;padding:13px 8px!important}
+ body.pk-body-table-mode #pkGame .pk-room-decoration{inset:2% 0 1%;border-radius:31px;border-width:7px}
+ body.pk-body-table-mode #pkGame .pk-pot{position:relative;left:auto;top:auto;transform:none!important;width:min(100%,280px);max-width:100%!important;max-height:none;margin:0 auto;grid-row:1}
+ body.pk-body-table-mode #pkGame .pk-players{position:relative;inset:auto;grid-row:2;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 auto;width:min(100%,510px);pointer-events:auto}
+ body.pk-body-table-mode #pkGame .pk-player[data-seat]{position:static;transform:none!important;width:100%;height:65px;min-height:65px;padding:4px!important}
+ body.pk-body-table-mode #pkGame .pk-player .pk-avatar{width:21px;height:21px}
+ body.pk-body-table-mode #pkGame .pk-player .pk-player-state{display:block;font-size:9px}
+ body.pk-body-table-mode #pkGame .pk-table-dock{flex-direction:column;align-items:stretch}
+ #pkGame .pk-dock-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ #pkGame .pk-dock-buttons button{padding:4px 3px;font-size:11px}
+ body.pk-body-table-mode #pkModal.pk-facing-player .mj-dialog-card{transform:none!important;max-width:100%}
+}
+body.pk-body-table-mode #pkGame>.mj-header{width:100%;max-width:none;color:#eafff3}
+body.pk-body-table-mode #pkGame>.mj-header :is(h1,#pkHand,.gn-home-link){color:#eafff3}
+body.pk-body-table-mode #pkGame .pk-player[data-seat]{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:1px 6px;align-content:center;text-align:left}
+body.pk-body-table-mode #pkGame .pk-player .pk-avatar{grid-column:1;grid-row:1/3;justify-self:center}
+body.pk-body-table-mode #pkGame .pk-player strong{grid-column:2;grid-row:1;line-height:1.2;align-self:end}
+body.pk-body-table-mode #pkGame .pk-player .pk-net{grid-column:2;grid-row:2;line-height:1.1}
+body.pk-body-table-mode #pkGame .pk-player small{grid-column:2;text-align:left;white-space:nowrap;line-height:1.1}
+body.pk-body-table-mode #pkGame .pk-player .pk-player-state:empty{display:none}
+@media(max-width:680px){body.pk-body-table-mode #pkGame .pk-player[data-seat]{grid-template-columns:24px minmax(0,1fr)}}
+/* Flat tablet viewing: each seat's upright direction faces the nearest edge. */
+@media(min-width:681px){
+ body.pk-body-table-mode #pkGame .pk-player[data-seat]{transform:translate(-50%,-50%) rotate(var(--pk-room-angle,0deg))!important}
+}
+/* Active-player tools are part of the center tray, so they turn with it. */
+#pkGame .pk-current-action-controls{display:none}
+body.pk-body-table-mode #pkGame.pk-current-turn-available .pk-current-action-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%;margin:5px auto 2px}
+#pkGame .pk-current-action-controls button{min-height:44px;border-radius:9px;background:#234e3f;border:1px solid #a3d2b5;color:#eafff4;font-size:12px;font-weight:760;padding:5px;cursor:pointer}
+#pkGame .pk-current-action-controls .pk-dock-main{background:var(--pk-gold);border-color:transparent;color:#25331d}
+@media(max-width:680px){#pkGame .pk-dock-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Poker-specific contrast: always pair an input's fill with its text color. */
+#pkSetup,#pkModal{
+ --pk-field-bg:#152c24;--pk-field-fg:#f3fff8;--pk-field-hint:#b3cebf;
+ --pk-field-border:#749b88;--pk-field-focus:#ffe096;
+}
+[data-theme="light"] #pkSetup,[data-theme="light"] #pkModal{
+ --pk-field-bg:#fff;--pk-field-fg:#152e24;--pk-field-hint:#4d675b;
+ --pk-field-border:#668576;--pk-field-focus:#16694c;
+}
+:is(#pkSetup,#pkModal) :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file]),select){
+ background:var(--pk-field-bg)!important;color:var(--pk-field-fg)!important;
+ -webkit-text-fill-color:var(--pk-field-fg)!important;border:1px solid var(--pk-field-border)!important;
+ caret-color:var(--pk-field-fg);min-height:44px;font-size:16px;font-weight:650;opacity:1;
+}
+:is(#pkSetup,#pkModal) :is(input,select):focus-visible{outline:3px solid var(--pk-field-focus);outline-offset:2px}
+:is(#pkSetup,#pkModal) input::placeholder{color:var(--pk-field-hint);-webkit-text-fill-color:var(--pk-field-hint);opacity:1}
+:is(#pkSetup,#pkModal) select option{background:var(--pk-field-bg);color:var(--pk-field-fg)}
+#pkSetup :is(.l9-step button,.pk-setup-person .gn-avatar-button),#pkModal [data-pk-step]{
+ background:var(--pk-field-bg)!important;color:var(--pk-field-fg)!important;border:1px solid var(--pk-field-border)!important;
+}
+#pkSetup .pk-currency-field span,#pkSetup .pk-blind-field label{opacity:1}
+#pkSetup .pk-setup-heading span{opacity:.88}
+#pkGame #pkDockUndo,#pkGame #pkDockHistory{
+ font-size:clamp(14px,1.6vw,16px);font-weight:810;letter-spacing:.01em;min-height:44px;
+ background:#24483a!important;color:#f3fff8!important;border:1px solid #8aad9b!important;opacity:1!important;
+}
+#pkGame #pkDockUndo:disabled{background:#203c32!important;color:#b4cfc1!important;border-style:dashed!important;cursor:not-allowed}
+#pkGame #pkUndo{background:#213e34!important;color:#f5fff9!important;border:1px solid #608977!important;font-size:14px;font-weight:800;min-height:44px;opacity:1!important}
+#pkGame #pkUndo:disabled{color:#b4cfc1!important;border-style:dashed!important;cursor:not-allowed}
+/* Match Poker's own action dialogs to the same readable theme pair. */
+#pkModal .mj-dialog-card{background:var(--pk-field-bg)!important;color:var(--pk-field-fg)!important;border:1px solid var(--pk-field-border)!important}
+#pkModal .mj-dialog-card :is(h2,h3,label,.mj-dialog-close){color:var(--pk-field-fg)!important}
+#pkModal .mj-dialog-card .mj-muted{color:var(--pk-field-hint)!important;opacity:1}
