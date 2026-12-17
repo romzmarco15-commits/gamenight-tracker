@@ -1777,7 +1777,7 @@ function renderHistoryBatch() {
                                 ${money(
                                     payment.bonusAmount
                                 )}
-                                ${escapeHtml(pendingRound.bonusReason || "Bonus")})
+                                ${escapeHtml((Array.isArray(payment.appliedBonuses) ? payment.appliedBonuses.map(b => b?.name).filter(Boolean).join(" + ") : "") || entry.bonusReason || "Bonus")})
                             `;
                         }
 
@@ -1793,7 +1793,7 @@ function renderHistoryBatch() {
             if (entry.bonusEnabled) {
                 bonusText = `
                     <div class="history-bonus">
-                        🎁 ${Array.isArray(entry.bonuses) && entry.bonuses.length ? entry.bonuses.map(b=>`${escapeHtml(b.name)} +${money(b.amount)} (${b.targets.length} affected)`).join(" · ") : `${escapeHtml(entry.bonusReason || "Bonus")} +${money(entry.bonusAmount)} per opponent`}
+                        🎁 ${Array.isArray(entry.bonuses) && entry.bonuses.length ? entry.bonuses.map(b=>`${escapeHtml(b.name)} +${money(b.amount)} (${Array.isArray(b.targets) ? b.targets.length : 0} affected)`).join(" · ") : `${escapeHtml(entry.bonusReason || "Bonus")} +${money(entry.bonusAmount)} per opponent`}
                     </div>
                 `;
             }
